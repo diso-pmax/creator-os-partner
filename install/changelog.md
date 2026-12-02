@@ -39,6 +39,10 @@ có gì thì ghi *"không"*, đừng bỏ trống:
 
 Không đổi.
 
+## v1.6.3-rc.1 — 2026-12-02
+
+Không đổi.
+
 ## v1.6.2 — 2026-11-28
 
 Không đổi.
