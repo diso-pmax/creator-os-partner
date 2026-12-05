@@ -25,6 +25,12 @@ tìm ra.
 
 Không đổi.
 
+## v1.6.6 — 2026-12-05
+
+🟡 **ĐỔI NGHĨA — nền tảng không còn đặt tên mã brand; `brandCode` vẫn so CHÍNH XÁC, phân biệt chữ hoa/thường.** Trước đây hướng dẫn ghi *"bên chúng tôi định nghĩa các mã brand (`SHOPEE`, `LAZADA`)"*. Câu này được rút lại. (Bản v1.6.5 từng tự in hoa mã đã khai; việc đó được bỏ, nên mã khai IN HOA không còn khớp `brandCode` chữ thường.) `brandCode` là **giá trị của riêng bạn** (thực tế là định danh brand trong hệ thống của bạn); người setup chiến dịch lưu đúng chuỗi được nhập, và một đơn được tính khi `brandCode` của nó **bằng đúng từng ký tự** mã đã khai (chỉ bỏ khoảng trắng hai đầu; `abc` khác `ABC`). Việc bạn gửi không đổi: gửi cùng một chuỗi ở mọi nhịp của đơn. Không có gì bạn gửi từng được nhận mà nay bị từ chối.
+
+🟡 **ĐỔI NGHĨA — `POST /integrations/vocabulary` trả ít mục hơn.** Hai mục brand tài trợ (`SHOPEE`, `LAZADA`, loại `BRAND`) được bỏ: chưa đơn nào mang hai mã đó. Các mã hành vi (`actionKey`, ví dụ `brand`) không đổi. Đọc danh sách bằng máy chỉ để lấy mã `UI_ACTION`.
+
 ## v1.6.0 — 2026-11-22
 
 🟡 **ĐỔI NGHĨA (Hợp đồng) — khi kho bí mật CỦA CHÚNG TÔI lỗi, cổng nhận sự kiện, cổng chiến dịch (launch) và cổng đối soát không còn trả `401`.** Trước đây một khoá còn hiệu lực mà chúng tôi không đọc được bí mật của nó (bí mật mất khỏi kho, kho từ chối quyền, phiên bản đã tắt, kho chập chờn) bị trả `401` như thể bạn ký sai — bạn không có cách nào biết lỗi nằm ở phía chúng tôi. Nay: **`500` + `code: "secret_store_unavailable"` + header `Retry-After`** khi kho tạm thời không phản hồi (đúng nghĩa `5xx` đã công bố: gửi lại có backoff); **`503` + `code: "secret_store_misconfigured"`**, không `Retry-After`, khi đó là lỗi cấu hình phía chúng tôi (đúng nghĩa `503` đã công bố: báo chúng tôi, đừng tự động gửi lại). Hai mã này chỉ xuất hiện khi chữ ký của bạn **không khớp khoá nào chúng tôi đọc được** và có ít nhất một khoá còn hiệu lực chúng tôi không đọc được; chữ ký khớp một khoá đọc được vẫn qua như cũ (cả lúc đang xoay khoá). Thân trả lời là một câu cố định, không nói khoá nào hay phần nào bị ảnh hưởng. **`401` giữ nguyên nghĩa và nay chỉ còn do phía bạn:** thiếu tiêu đề, timestamp quá hạn, ký sai, hoặc khoá không tồn tại. Nếu client của bạn coi mọi `401` là "khoá bị thu hồi" và tự dừng gửi, bạn sẽ ngừng thấy hành vi sai đó; nếu client coi mọi `5xx` là "gửi lại", hành vi của bạn không đổi. Bảng mã: [error-codes.md](./error-codes.md#ghi-chú-xuyên-kênh).

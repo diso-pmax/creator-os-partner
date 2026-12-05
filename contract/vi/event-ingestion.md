@@ -295,7 +295,7 @@ Hai điều nữa về thời điểm:
 `ORDER_CREATED` / `ORDER_COMPLETED` / `ORDER_CANCELLED`:
 
 ```jsonc
-{ "orderId": "SO-99881", "amountMinor": 250000, "currency": "VND", "brandCode": "SHOPEE" }   // amountMinor: 250000 (hai trăm năm mươi nghìn đồng)
+{ "orderId": "SO-99881", "amountMinor": 250000, "currency": "VND", "brandCode": "5f51abafdd06d09d09822f02" }   // amountMinor: 250000 (hai trăm năm mươi nghìn đồng)
 ```
 
 | Trường | Là gì |
@@ -308,20 +308,14 @@ Hai điều nữa về thời điểm:
 🔴 **`brandCode` cho biết một đơn thuộc brand tài trợ nào.** Một số chiến dịch chỉ trao quyền lợi cho đơn
 đặt tại một danh sách brand tài trợ cố định *(ví dụ quyền lợi cho đơn đầu tại một brand tài trợ, hoặc cho
 đơn tại nhiều brand tài trợ khác nhau)*. Đơn **được tính** cho quyền lợi đó **khi và chỉ khi** `brandCode`
-của nó **khớp CHÍNH XÁC** một trong các mã brand mà chiến dịch đã khai. **Bên chúng tôi định nghĩa các mã
-brand** *(ví dụ `SHOPEE`, `LAZADA`; danh sách đầy đủ ở bảng phía dưới trong mục này)*; bạn gửi đúng chuỗi đó — cùng luật với `actionKey` bên dưới.
+của nó **khớp** một trong các mã brand mà chiến dịch đã khai. **Bạn là bên định nghĩa các mã brand**: `brandCode` là **giá trị của riêng bạn** *(thường là định danh của brand hay cửa hàng trong hệ thống của bạn, ví dụ một id hex 24 ký tự)*, và người setup chiến dịch gõ vào đúng chuỗi bạn gửi. Nền tảng không công bố danh sách mã brand nào.
 
-⚠️ **Phân biệt hoa/thường, so chuỗi THÔ.** `SHOPEE` ≠ `Shopee` ≠ `shopee`. Sai hoa/thường — hoặc thiếu
-`brandCode` — thì đơn **vẫn được nhận và vẫn trả `200`**, nhưng **KHÔNG bao giờ được tính** cho bất kỳ
-quyền lợi gắn brand nào, và **không có lỗi nào báo cho bạn biết**. `brandCode` **không bắt buộc ở cổng**:
-đơn thiếu nó vẫn là đơn hợp lệ *(vẫn được tính cho các quyền lợi không gắn với brand cụ thể)*, chỉ là
-không được tính cho quyền lợi gắn brand.
+⚠️ **So khớp CHÍNH XÁC, phân biệt chữ hoa/thường.** `5f51abafdd06d09d09822f02` và `5F51ABAFDD06D09D09822F02` là hai brand khác nhau; chỉ khoảng trắng đầu/cuối bị bỏ qua. Gửi đúng chuỗi người setup chiến dịch đã khai. Thiếu `brandCode`, hoặc gửi giá trị chiến dịch chưa khai, thì đơn **vẫn được nhận và vẫn trả `200`**, nhưng **KHÔNG bao giờ được tính** cho bất kỳ quyền lợi gắn brand nào, và **không có lỗi nào báo cho bạn biết**. `brandCode` **không bắt buộc ở cổng**: đơn thiếu nó vẫn là đơn hợp lệ *(vẫn được tính cho các quyền lợi không gắn với brand cụ thể)*, chỉ là không được tính cho quyền lợi gắn brand.
 
-⚠️ **Nếu CÓ gửi `brandCode` thì gửi một chuỗi dùng được.** Bỏ trống hẳn thì không sao (`200`), sai
-hoa/thường vẫn được nhận (`200`, chỉ là không bao giờ được chấm). Nhưng một `brandCode` **có mặt nhưng
+⚠️ **Nếu CÓ gửi `brandCode` thì gửi một chuỗi dùng được.** Bỏ trống hẳn thì không sao (`200`), giá trị chiến dịch chưa khai vẫn được nhận (`200`, chỉ là không bao giờ được chấm). Nhưng một `brandCode` **có mặt nhưng
 rỗng, toàn khoảng trắng, hay không phải chuỗi** là ca KHÁC: cả sự kiện bị **từ chối `422
-payload_field_missing`** (xem [error-codes.md](./error-codes.md)) — không lưu gì, không chấm gì. Mã
-canonical bên chúng tôi **tối đa 64 ký tự**, nên giá trị dài hơn không bao giờ khớp một brand đã khai.
+payload_field_missing`** (xem [error-codes.md](./error-codes.md)) — không lưu gì, không chấm gì. Mã brand đã khai
+**tối đa 64 ký tự**, nên giá trị dài hơn không bao giờ khớp một brand đã khai.
 
 🔴 **Lặp lại `brandCode` ở mọi nhịp của đơn gắn brand, kể cả `ORDER_CANCELLED`.** Gửi ở mọi nhịp là luật
 an toàn — thừa cũng không sao, và với một số quyền lợi gắn brand thì đơn huỷ thiếu `brandCode` sẽ không
@@ -396,7 +390,7 @@ nghĩa** — bạn ánh xạ biểu diễn nội bộ của mình sang đúng ch
 lại cho chúng tôi.
 
 **Nền tảng công bố các mã mà nó gọi tên: một danh sách, giống nhau cho mọi tích hợp và mọi chiến dịch.** Mã hành vi
-(`actionKey` của sự kiện `UI_ACTION`) và mã thương hiệu tài trợ (`brandCode` của đơn hàng) nằm ở bảng dưới, và adapter của bạn đọc được đúng danh sách đó
+(`actionKey` của sự kiện `UI_ACTION`) nằm ở bảng dưới (nền tảng không đặt tên mã brand nào: `brandCode` là giá trị của riêng bạn), và adapter của bạn đọc được đúng danh sách đó
 bằng máy qua **cửa từ vựng** (`POST /integrations/vocabulary`, ký như cửa sự kiện; xem *Đọc bằng máy* ngay sau bảng).
 Bảng được sinh từ chính hằng mà cửa trả về, nên hai nơi không thể lệch nhau.
 
@@ -409,8 +403,6 @@ nhận (`200`) và vẫn so chuỗi thô, đúng như trước.
 | Mã | Dùng làm | Ý nghĩa |
 |---|---|---|
 | `brand` | `actionKey` của sự kiện `UI_ACTION` | Người dùng bấm vào một thương hiệu |
-| `LAZADA` | `brandCode` của đơn hàng | Thương hiệu tài trợ: sàn Lazada |
-| `SHOPEE` | `brandCode` của đơn hàng | Thương hiệu tài trợ: sàn Shopee |
 
 <!-- canonical-vocabulary:end -->
 

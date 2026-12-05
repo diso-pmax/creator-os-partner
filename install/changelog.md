@@ -39,6 +39,12 @@ có gì thì ghi *"không"*, đừng bỏ trống:
 
 Không đổi.
 
+## v1.6.6 — 2026-12-05
+
+Không đổi biến môi trường, không đổi cấu trúc cơ sở dữ liệu.
+
+- 🟡 **NÊN BIẾT — mã brand tài trợ từ bản này so CHÍNH XÁC, phân biệt chữ hoa/thường:** hệ thống chỉ cắt khoảng trắng hai đầu, không tự in hoa hay viết thường ở đâu cả. Cần làm gì: danh sách brand tài trợ đã lưu từ v1.6.5 (bị tự IN HOA) và mọi mã brand khai riêng cho đơn (nếu có) phải gõ lại đúng chữ đối tác gửi (thường là hex chữ thường) rồi đăng lại bản, ngay sau khi lên v1.6.6; mã brand khai không khớp đúng chữ đối tác gửi thì đơn không được tính. Đơn xử lý trong khoảng từ deploy tới lúc đăng lại bản không được tính, không tự bù. Không cần việc nào ở phía người cài.
+
 ## v1.6.5 — 2026-12-04
 
 Không đổi.

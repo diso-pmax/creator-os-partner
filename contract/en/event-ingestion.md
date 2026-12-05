@@ -291,7 +291,7 @@ Two more things about timing:
 `ORDER_CREATED` / `ORDER_COMPLETED` / `ORDER_CANCELLED`:
 
 ```jsonc
-{ "orderId": "SO-99881", "amountMinor": 250000, "currency": "VND", "brandCode": "SHOPEE" }   // amountMinor: 250000 (two hundred fifty thousand VND)
+{ "orderId": "SO-99881", "amountMinor": 250000, "currency": "VND", "brandCode": "5f51abafdd06d09d09822f02" }   // amountMinor: 250000 (two hundred fifty thousand VND)
 ```
 
 | Field | What it is |
@@ -304,19 +304,17 @@ Two more things about timing:
 🔴 **`brandCode` tells us which sponsor brand an order belongs to.** Some campaigns offer a reward only
 for orders at a fixed list of sponsor brands *(e.g. a reward for a first order at a sponsor brand, or for
 orders at several distinct sponsor brands)*. An order is counted for such a reward **only if** its
-`brandCode` **exactly matches** one of the brand codes the campaign configured. **We define the brand
-codes** *(e.g. `SHOPEE`, `LAZADA`; the full list is in the table further down in this section)*; you send that exact string — same rule as `actionKey` below.
+`brandCode` **matches** one of the brand codes the campaign configured. **You define the brand
+codes**: a `brandCode` is **your own value** *(typically the identifier of the brand or merchant in your system, for example a 24-character hex id)*, and whoever sets the campaign up types in the same strings you send. The platform does not publish a list of brand codes.
 
-⚠️ **Case-sensitive, compared as a raw string.** `SHOPEE` ≠ `Shopee` ≠ `shopee`. Get the case wrong —
-or omit `brandCode` — and the order is **still accepted and still returns `200`**, but it is **never
-counted** for any brand-scoped reward, and no error is raised to tell you. `brandCode` is **not required
+⚠️ **The match is EXACT and case-sensitive.** `5f51abafdd06d09d09822f02` and `5F51ABAFDD06D09D09822F02` are two different brands; only leading and trailing spaces are ignored. Send exactly the string the campaign setup declared. Omit `brandCode`, or send a value the campaign did not configure, and the order is **still accepted and still returns `200`**, but it is **never counted** for any brand-scoped reward, and no error is raised to tell you. `brandCode` is **not required
 at the door**: an order without it is a valid order *(it still counts for rewards not tied to a specific
 brand)*, it just cannot be counted for a brand-scoped one.
 
-⚠️ **If you DO send `brandCode`, send a usable string.** Omitting it is fine (`200`), and a wrong-case
-value is still accepted (`200`, just never counted). But a `brandCode` that is **present yet empty, blank,
+⚠️ **If you DO send `brandCode`, send a usable string.** Omitting it is fine (`200`), and a value the campaign
+did not configure is still accepted (`200`, just never counted). But a `brandCode` that is **present yet empty, blank,
 or not a string** is a different case: the whole event is **rejected with `422 payload_field_missing`**
-(see [error-codes.md](./error-codes.md)) — nothing stored, nothing counted. Our canonical codes are **at
+(see [error-codes.md](./error-codes.md)) — nothing stored, nothing counted. A configured brand code is **at
 most 64 characters**, so a longer value can never match a configured brand.
 
 🔴 **Repeat `brandCode` on every event of a brand order, including `ORDER_CANCELLED`.** Always sending it
@@ -395,7 +393,7 @@ defines** — you map your internal representation to it at your own boundary, y
 report it to us.
 
 **The platform publishes the codes it names: one list, the same for every integration and every campaign.** The behavior codes
-(`actionKey` of a `UI_ACTION` event) and the sponsor brand codes (`brandCode` of an order) are in the table below, and your adapter can
+(`actionKey` of a `UI_ACTION` event) are in the table below (the platform names no brand code: `brandCode` is your own value), and your adapter can
 read the same list by machine from the **vocabulary door** (`POST /integrations/vocabulary`, signed like the event door; see *Reading it by machine*
 after the table). The table is generated from the same constant the door returns, so the two cannot disagree.
 
@@ -408,8 +406,6 @@ whose code is not in it is still accepted (`200`) and compared as a raw string, 
 | Code | Used as | Meaning |
 |---|---|---|
 | `brand` | `actionKey` of a `UI_ACTION` event | The user taps a brand |
-| `LAZADA` | `brandCode` of an order | Sponsor brand: the Lazada marketplace |
-| `SHOPEE` | `brandCode` of an order | Sponsor brand: the Shopee marketplace |
 
 <!-- canonical-vocabulary:end -->
 
