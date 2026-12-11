@@ -39,6 +39,13 @@ có gì thì ghi *"không"*, đừng bỏ trống:
 
 Không đổi.
 
+## v1.6.7 — 2026-12-10
+
+Không đổi biến môi trường, không đổi cấu trúc cơ sở dữ liệu (không có migration).
+
+- 🟡 **NÊN BIẾT — nhật ký lượt gọi tích hợp ghi thêm hàng:** mỗi lượt gửi gói chi trả, hỏi lại, gọi thử sang đối tác và mỗi lượt hook bị từ chối ghi thêm một hàng vào nhật ký lượt gọi tích hợp (phản hồi giữ tối đa 2 KB, không lưu nội dung yêu cầu, tiêu đề hay chữ ký). Cần làm gì: không; nếu theo dõi dung lượng cơ sở dữ liệu, bảng nhật ký này sẽ lớn dần theo số lượt gọi.
+- **Quay lui:** được bằng image cũ (không đổi cấu trúc dữ liệu).
+
 ## v1.6.6 — 2026-12-05
 
 Không đổi biến môi trường, không đổi cấu trúc cơ sở dữ liệu.
