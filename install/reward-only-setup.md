@@ -85,7 +85,7 @@ Rồi chạy lệnh (`-e DATABASE_URL_ADMIN` không kèm giá trị: Docker lấ
 docker run --rm --env-file .env \
   -e DATABASE_URL_ADMIN \
   --entrypoint sh <kho ảnh Diso cấp>/creator-os/app:vX.Y.Z \
-  -c 'cd /repo && pnpm --filter @app/api db:prepare'
+  -c creator-db-prepare
 ```
 
 Đúng khi lệnh **thoát với mã 0** và các dòng cuối là:
@@ -125,7 +125,7 @@ Bỏ dòng `-e DATABASE_URL_ADMIN` đi (và không nhập biến đó). Lệnh c
 
 ```bash
 docker run --rm --env-file .env --entrypoint sh <kho ảnh Diso cấp>/creator-os/app:vX.Y.Z \
-  -c 'cd /repo && DATABASE_URL="$DATABASE_URL_MIGRATE" pnpm --filter @app/db exec prisma migrate deploy'
+  -c "cd /repo && DATABASE_URL=\"\$DATABASE_URL_MIGRATE\" node \"\$(node -p \"require.resolve('prisma/build/index.js',{paths:[require.resolve('@prisma/client/package.json')]})\")\" migrate deploy --schema /repo/db/prisma/schema.prisma"
 ```
 
 rồi chạy lại lệnh cài (không `DATABASE_URL_ADMIN`) để thấy hai dòng `OK`.

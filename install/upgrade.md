@@ -62,7 +62,7 @@ trỏ cùng một image.
 Container mới từ chối khởi động nếu thiếu biến bắt buộc hoặc còn biến bị cấm — và nó chỉ báo SAU khi container cũ đã bị thay. Chạy lệnh kiểm dưới đây từ chính image mới, với đúng file `.env` container mới sẽ dùng. Lệnh **chỉ in TÊN biến, không in giá trị** (một ngoại lệ: `PLATFORM_BASE_DOMAINS` là danh sách tên miền công khai, không phải bí mật, nên được in cả giá trị để bạn thấy nó sai ở đâu), không mở cổng, không nối cơ sở dữ liệu hay Redis.
 
 ```bash
-docker run --rm --network none --env-file .env --entrypoint sh <kho ảnh Diso cấp>/creator-os/app:vX.Y.Z -c 'cd /repo && pnpm --filter @app/api preflight:env'; echo "mã thoát: $?"
+docker run --rm --network none --env-file .env --entrypoint sh <kho ảnh Diso cấp>/creator-os/app:vX.Y.Z -c creator-preflight-env; echo "mã thoát: $?"
 ```
 
 | Mã thoát | Nghĩa | Dòng in ra |
@@ -153,7 +153,7 @@ Ba extension `citext`, `btree_gist`, `pgcrypto` phải nằm trong schema `creat
 
 ```bash
 docker run --rm --env-file .env --entrypoint sh <kho ảnh Diso cấp>/creator-os/app:vX.Y.Z \
-  -c 'cd /repo && DATABASE_URL="$DATABASE_URL_MIGRATE" pnpm --filter @app/db exec prisma migrate resolve --rolled-back <tên migration hỏng>'
+  -c "cd /repo && DATABASE_URL=\"\$DATABASE_URL_MIGRATE\" node \"\$(node -p \"require.resolve('prisma/build/index.js',{paths:[require.resolve('@prisma/client/package.json')]})\")\" migrate resolve --rolled-back <tên migration hỏng> --schema /repo/db/prisma/schema.prisma"
 ```
 
 rồi chạy lại lệnh ở mục 4.
@@ -238,7 +238,7 @@ Rồi chạy lệnh (`-e DATABASE_URL_ADMIN` không kèm giá trị):
 docker run --rm --env-file .env \
   -e DATABASE_URL_ADMIN \
   --entrypoint sh <kho ảnh Diso cấp>/creator-os/app:vX.Y.Z \
-  -c 'cd /repo && pnpm --filter @app/api db:prepare'
+  -c creator-db-prepare
 ```
 
 Đúng khi lệnh **thoát với mã 0** và các dòng cuối là:
@@ -261,7 +261,7 @@ Lỡ chạy migration khi tên còn sai (bản cũ): đổi tên như trên rồ
 
 ```bash
 docker run --rm --env-file .env --entrypoint sh <kho ảnh Diso cấp>/creator-os/app:vX.Y.Z \
-  -c 'cd /repo && DATABASE_URL="$DATABASE_URL_MIGRATE" pnpm --filter @app/db exec prisma migrate deploy'
+  -c "cd /repo && DATABASE_URL=\"\$DATABASE_URL_MIGRATE\" node \"\$(node -p \"require.resolve('prisma/build/index.js',{paths:[require.resolve('@prisma/client/package.json')]})\")\" migrate deploy --schema /repo/db/prisma/schema.prisma"
 ```
 
 🔴 **`DATABASE_URL="$DATABASE_URL_MIGRATE"` là bắt buộc trong lệnh này.** Công cụ migration đọc `DATABASE_URL`, mà trong `.env` biến đó là tài khoản **ứng dụng** — không có quyền sửa cấu trúc bảng. (Lệnh `db:prepare` tự gán đúng biến, nên có tài khoản quản trị thì không phải nhớ điều này.)
@@ -432,7 +432,7 @@ Làm đúng thứ tự, mỗi lệnh một dòng (đổi `<…>` theo máy của
 3. Khôi phục bản sao lưu vào cơ sở dữ liệu mới, **không** có `--clean`, dừng ngay khi có lỗi: `pg_restore --exit-on-error --dbname="postgresql://<owner>:<mk>@<host>:5432/creatoros_khoiphuc" creatoros-truoc-<ban-moi>.dump`. Mã thoát khác `0` hoặc có dòng `error:` ⇒ **DỪNG, không đổi tên**: bỏ bản nạp dở bằng `psql "postgresql://<owner>:<mk>@<host>:5432/postgres" -c "DROP DATABASE creatoros_khoiphuc"`, tìm nguyên nhân, làm lại từ bước 2. Cơ sở dữ liệu cũ chưa bị đụng. Nếu lỗi duy nhất là `COMMENT ON EXTENSION …` (khôi phục bằng tài khoản không đủ quyền trên extension), lập danh sách bỏ mục đó: `pg_restore -l creatoros-truoc-<ban-moi>.dump > ds.txt`, xoá các dòng có `COMMENT - EXTENSION`, rồi chạy lại bước 3 với thêm `-L ds.txt`. (Đo trên PG16 với tài khoản không phải superuser: không gặp lỗi này.)
 4. **Kiểm chủ sở hữu và quyền trên bản khôi phục, TRƯỚC khi đổi tên** (chỉ đọc; bỏ được bản khôi phục mà chưa đụng cơ sở dữ liệu cũ). Tạo file cấu hình trỏ vào bản khôi phục, rồi chạy `db:prepare` **không có** `DATABASE_URL_ADMIN` (chế độ chỉ kiểm: nó không bao giờ chạy migration, nên không đẩy bản khôi phục lên cấu trúc mới). Dùng image **mới** cũng được, kể cả khi bản cũ chưa có lệnh này:
    - `(umask 077; sed 's#/<db>?#/creatoros_khoiphuc?#' .env > .env.khoiphuc)` (file này chép toàn bộ bí mật của `.env`, nên chỉ chủ file đọc được)
-   - `docker run --rm --env-file .env.khoiphuc --entrypoint sh <kho ảnh Diso cấp>/creator-os/app:vX.Y.Z -c 'cd /repo && pnpm --filter @app/api db:prepare'`
+   - `docker run --rm --env-file .env.khoiphuc --entrypoint sh <kho ảnh Diso cấp>/creator-os/app:vX.Y.Z -c creator-db-prepare`
    - đúng khi có dòng `ownership: every object of creator_os belongs to the migration account` và hai dòng `[db-grants] OK role=creator_os_app` / `role=creator_os_worker`. Bảng chỉ có ở bản mới thì không bị đếm vào bản khôi phục;
    - có dòng `ownership: … NOT changed automatically` hoặc `MISMATCH`: **không đổi tên**. Bản sao lưu thật phải mang chủ sở hữu và quyền như cũ. Chạy các câu lệnh in ra bằng tài khoản quản trị trên `creatoros_khoiphuc` rồi kiểm lại. **Không** dùng `--no-owner --no-privileges` trên bản sao lưu thật; hai cờ đó chỉ dùng khi diễn tập trên bản sao đã che quyền;
    - xong thì xoá file tạm: `rm .env.khoiphuc`.
