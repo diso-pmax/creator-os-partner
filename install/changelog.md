@@ -39,6 +39,14 @@ có gì thì ghi *"không"*, đừng bỏ trống:
 
 Không đổi.
 
+## v1.6.8 — 2026-12-16
+
+Không đổi biến môi trường, không đổi cấu trúc cơ sở dữ liệu (không có migration).
+
+- 🔴 **PHẢI LÀM — image api, worker và image gộp không còn `pnpm`, `corepack`, `ts-node` và mã nguồn:** chúng chạy mã đã biên dịch. Mọi lệnh gọi `pnpm …` trong container (compose của khách, `deploy.sh`, `release.sh`, `docker exec`, `docker run … -c 'pnpm …'`) sẽ báo `pnpm: not found`. Đổi sang các lệnh `node` trong [upgrade.md](upgrade.md) (kiểm biến môi trường bằng `creator-preflight-env`, chuẩn bị cơ sở dữ liệu bằng `creator-db-prepare`, migrate). Làm TRƯỚC khi thay image; image cũ vẫn dùng lệnh `pnpm` cũ. Đừng đặt `TS_NODE_PROJECT` trong `.env` hay compose: image đã đặt sẵn, đặt đè thì api và worker không khởi động.
+- 🟡 **NÊN BIẾT — image mới nhỏ hơn và không cần tải `pnpm` lúc khởi động.**
+- **Quay lui:** được bằng image cũ, nhưng phải lùi CẢ compose/`deploy.sh` về lệnh `pnpm` cũ (một compose không chạy được cho cả hai loại image).
+
 ## v1.6.8-rc.1 — 2026-12-15
 
 Không đổi biến môi trường, không đổi cấu trúc cơ sở dữ liệu (không có migration).
