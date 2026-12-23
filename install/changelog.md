@@ -39,6 +39,13 @@ có gì thì ghi *"không"*, đừng bỏ trống:
 
 Không đổi.
 
+## v1.6.9 — 2026-12-22
+
+Không đổi biến môi trường, không đổi cấu trúc cơ sở dữ liệu. Có một migration chỉ sửa chữ của dữ liệu cũ, chạy cùng bước chuẩn bị cơ sở dữ liệu như mọi bản.
+
+- **Việc phải làm tay:** không.
+- **Quay lui:** được bằng image cũ, nhưng lỗi điểm danh đã sửa ở bản này sẽ có lại (xem *Có gì mới* trong Console).
+
 ## v1.6.8 — 2026-12-16
 
 Không đổi biến môi trường, không đổi cấu trúc cơ sở dữ liệu (không có migration).
