@@ -39,6 +39,13 @@ có gì thì ghi *"không"*, đừng bỏ trống:
 
 Không đổi.
 
+## v1.6.10 — 2026-12-23
+
+Không đổi biến môi trường. Có một migration chỉ thêm (bảng `reward_manual_adjustments` và quyền `player_support:adjust`), chạy cùng bước chuẩn bị cơ sở dữ liệu như mọi bản. Image dựng như mọi bản; chỉ có CI dựng image không còn dừng lại khi thiếu mục changelog của bản (quy trình phát hành, người cài không thấy khác).
+
+- **Việc phải làm tay:** không.
+- **Quay lui:** được bằng image cũ. Nếu đã có dòng **trừ** điểm thủ công thì chốt xong kỳ đối soát đang mở trước khi lùi: image cũ không biết loại dòng này và hiện sai số của kỳ.
+
 ## v1.6.9 — 2026-12-22
 
 Không đổi biến môi trường, không đổi cấu trúc cơ sở dữ liệu. Có một migration chỉ sửa chữ của dữ liệu cũ, chạy cùng bước chuẩn bị cơ sở dữ liệu như mọi bản.
